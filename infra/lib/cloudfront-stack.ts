@@ -36,7 +36,7 @@ export class CloudFrontStack extends cdk.Stack {
                 securityHeadersBehavior: {
                     contentSecurityPolicy: {
                         override: true,
-                        contentSecurityPolicy: `connect-src 'self' https://${domainName} https://region1.google-analytics.com/g/collect; default-src 'self' 'unsafe-inline' https://www.googletagmanager.com ;`,
+                        contentSecurityPolicy: `connect-src 'self' https://${domainName} wss://${domainName} https://region1.google-analytics.com/g/collect; default-src 'self' 'unsafe-inline' https://www.googletagmanager.com ;`,
                     },
                     strictTransportSecurity: {
                         override: true,
@@ -75,20 +75,31 @@ export class CloudFrontStack extends cdk.Stack {
             }
         );
 
-        // The game (Lumijack, formerly Prismjack) moved to its own site: its former address here,
-        // /prismjack, redirects there.
+        // Brûlant (projet à part, repo basaile92/brulant) : son front est rangé dans ce bucket sous brulant/.
+        // S3 n'a pas d'index de dossier : /brulant/ sert brulant/index.html, et /brulant redirige vers /brulant/
+        // (sinon les chemins relatifs de la page pointent à la racine).
         const folderIndexFunction = new aws_cloudfront.Function(this, "BdymentPortfolioFolderIndexFunction", {
             runtime: aws_cloudfront.FunctionRuntime.JS_2_0,
             code: aws_cloudfront.FunctionCode.fromInline(`
 function handler(event) {
     var request = event.request;
     var uri = request.uri;
-    if (uri === '/prismjack' || uri.indexOf('/prismjack/') === 0) {
-        var rest = uri === '/prismjack' ? '' : uri.slice('/prismjack/'.length);
-        return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: 'https://lumijack.com/' + rest } } };
+    if (uri === '/brulant') {
+        var qs = request.querystring && request.querystring.salon ? '?salon=' + encodeURIComponent(request.querystring.salon.value) : '';
+        return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: '/brulant/' + qs } } };
+    }
+    if (uri.indexOf('/brulant/') === 0 && uri.endsWith('/')) {
+        request.uri = uri + 'index.html';
     }
     return request;
 }`),
+        });
+
+        // API et WebSocket de Brûlant : instance EC2 de la stack BrulantStack, joignable seulement depuis CloudFront.
+        const brulantApiOrigin = new cdk.aws_cloudfront_origins.HttpOrigin(`brulant-origin.${domainName}`, {
+            protocolPolicy: aws_cloudfront.OriginProtocolPolicy.HTTP_ONLY,
+            httpPort: 8000,
+            readTimeout: Duration.seconds(60),
         });
 
         const cloudFrontDistribution = new aws_cloudfront.Distribution(
@@ -111,6 +122,14 @@ function handler(event) {
                     }],
                 },
                 additionalBehaviors: {
+                    "brulant-api/*": {
+                        origin: brulantApiOrigin,
+                        allowedMethods: aws_cloudfront.AllowedMethods.ALLOW_ALL,
+                        viewerProtocolPolicy: aws_cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
+                        // Transmet Origin et les en-têtes WebSocket (Upgrade, Sec-WebSocket-*).
+                        originRequestPolicy: aws_cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+                        cachePolicy: aws_cloudfront.CachePolicy.CACHING_DISABLED,
+                    },
                     "api/*": {
                         origin: apiOrigin,
                         allowedMethods: aws_cloudfront.AllowedMethods.ALLOW_ALL,
