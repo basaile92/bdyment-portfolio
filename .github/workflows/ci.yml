@@ -112,6 +112,11 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: [front, back, infra-test]
     runs-on: ubuntu-latest
+    # id-token : jeton OIDC de GitHub pour prendre le rôle de déploiement AWS, sans clé stockée
+    # (rôle github-deploy-bdyment-portfolio, créé par basaile92/brulant infra/github-deploy-roles.yml).
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -132,10 +137,10 @@ jobs:
       - name: Install infra deps
         working-directory: infra
         run: npm ci
-      - uses: aws-actions/configure-aws-credentials@v4
+      - name: AWS credentials (OIDC role)
+        uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_KEY }}
+          role-to-assume: arn:aws:iam::339713110788:role/github-deploy-bdyment-portfolio
           aws-region: ${{ secrets.AWS_REGION }}
       - name: CDK deploy
         working-directory: infra
