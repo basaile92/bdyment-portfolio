@@ -13,6 +13,8 @@ import { FormattedErrorCommandPort } from '../port/FormattedErrorCommandPort';
 import { NavigationPort } from '../port/NavigationPort';
 
 export const AVAILABILITY_COMMAND = 'availability';
+export const BURNJACK_COMMAND = 'burnjack';
+export const BURNJACK_URL = 'https://burnjack.com/';
 export const CERTIFICATES_COMMAND = 'certificates';
 
 export const COMPAGNIES_COMMAND = 'companies';
@@ -30,6 +32,7 @@ export const STUDIES_COMMAND = 'studies';
 
 export const AVAILABLE_COMMANDS = [
   AVAILABILITY_COMMAND,
+  BURNJACK_COMMAND,
   CERTIFICATES_COMMAND,
   COMPAGNIES_COMMAND,
   CLEAR_COMMAND,
@@ -104,6 +107,7 @@ export class ConsoleService {
     this.executionByCommandName.set(HOBBIES_COMMAND, (parameter) =>
       this.formattedHobbyPort.getFormattedHobbies(parameter),
     );
+    this.executionByCommandName.set(BURNJACK_COMMAND, () => this.burnjack());
     this.executionByCommandName.set(LUMIJACK_COMMAND, () => this.lumijack());
     this.executionByCommandName.set(HELP_COMMAND, (parameter) => this.formattedHelpPort.getFormattedHelp(parameter));
     this.executionByCommandName.set(LANGUAGES_COMMAND, (parameter) =>
@@ -132,6 +136,11 @@ export class ConsoleService {
       return this.commandError();
     }
     return execution(parameter);
+  }
+
+  private burnjack(): Promise<string> {
+    this.navigationPort.navigateTo(BURNJACK_URL);
+    return Promise.resolve("<div>Lighting the fuse... Opening <span class='subject'>Burnjack</span>.</div>");
   }
 
   private lumijack(): Promise<string> {

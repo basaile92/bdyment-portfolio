@@ -143,6 +143,15 @@ export const commands = [
     ],
   },
   {
+    command: 'burnjack',
+    usages: [
+      {
+        parameter: '',
+        description: 'light the fuse: play Burnjack, a word game with friends made by Basile Dyment, at burnjack.com.',
+      },
+    ],
+  },
+  {
     command: 'lumijack',
     usages: [
       {

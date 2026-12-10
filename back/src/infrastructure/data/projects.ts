@@ -1,5 +1,112 @@
 export const projects = [
   {
+    name: 'Burnjack',
+    websites: ['https://burnjack.com/'],
+    role: 'Game designer and developer',
+    description:
+      'Independent design and development of Burnjack, a multiplayer word game in the spirit of Cémantix, playable at burnjack.com or with the burnjack command. Each player in turn gets a secret word guessed with clues that must be at least 95% semantically close to it, while the others guess and a pot grows: stop and cash it, or give one more clue. Also a survival mode against the bot and a solo mode, in French and English.\n- Front-end in TypeScript and Svelte 5 built with Vite, word closeness computed from word embeddings shipped to the device, installable as a PWA and packaged for iOS and Android with Capacitor. \n- Real-time rooms of up to 10 players on a Node.js WebSocket server; in the apps, phones next to each other also play without internet over Bluetooth Low Energy, through a native plugin written in Swift (CoreBluetooth) and Java, iPhone and Android together. \n- Clean Architecture (domain, use cases, ports, adapters, UI) shared by the server, the browser and the phone hosting a Bluetooth room, unit tests with Vitest. \n- Vibe-coded with Claude (Anthropic): I directed the game design, the rules and every UI/UX decision in conversation, while Claude and Claude Code agents wrote the code, ran the UI/UX audits and handled the architecture. \n- Deployed on its own domain with AWS EC2, S3, Cloudfront, Lambda, Route 53 and AWS CDK through Github Actions, with anonymous statistics and TestFlight and Google Play releases from the same pipeline.',
+    startYear: 2026,
+    endYear: 2026,
+    skills: [
+      {
+        name: 'Typescript',
+        category: 'Front-end',
+      },
+      {
+        name: 'Svelte',
+        category: 'Front-end',
+      },
+      {
+        name: 'Vite',
+        category: 'Front-end',
+      },
+      {
+        name: 'PWA',
+        category: 'Front-end',
+      },
+      {
+        name: 'Capacitor',
+        category: 'Front-end',
+      },
+      {
+        name: 'Node JS',
+        category: 'Back-end',
+      },
+      {
+        name: 'WebSocket',
+        category: 'Back-end',
+      },
+      {
+        name: 'Swift',
+        category: 'Mobile',
+      },
+      {
+        name: 'Java',
+        category: 'Back-end',
+      },
+      {
+        name: 'Bluetooth Low Energy',
+        category: 'Mobile',
+      },
+      {
+        name: 'Clean architecture',
+        category: 'Software-craftmanship',
+      },
+      {
+        name: 'Clean code',
+        category: 'Software-craftmanship',
+      },
+      {
+        name: 'Vitest',
+        category: 'Software-craftmanship',
+      },
+      {
+        name: 'ESLint',
+        category: 'Software-craftmanship',
+      },
+      {
+        name: 'AWS EC2',
+        category: 'Ops-tools',
+      },
+      {
+        name: 'AWS S3',
+        category: 'Ops-tools',
+      },
+      {
+        name: 'AWS Cloudfront',
+        category: 'Ops-tools',
+      },
+      {
+        name: 'AWS Lambda',
+        category: 'Ops-tools',
+      },
+      {
+        name: 'AWS CDK',
+        category: 'Ops-tools',
+      },
+      {
+        name: 'Github Actions',
+        category: 'Ops-tools',
+      },
+      {
+        name: 'Git',
+        category: 'Versioning-tools',
+      },
+      {
+        name: 'Claude',
+        category: 'AI-tools',
+      },
+      {
+        name: 'Claude Code',
+        category: 'AI-tools',
+      },
+      {
+        name: 'Vibe coding',
+        category: 'AI-tools',
+      },
+    ],
+  },
+  {
     name: 'Lumijack',
     websites: ['https://lumijack.com/'],
     role: 'Game designer and developer',
